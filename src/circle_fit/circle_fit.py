@@ -515,7 +515,7 @@ def hyperLSQ(coords: Union[npt.NDArray, List], iter_max: int = 99) -> Tuple[floa
 
     xc: float = Xcenter + x.mean()
     yc: float = Ycenter + y.mean()
-    r = np.sqrt(abs(Xcenter ** 2 + Ycenter ** 2 + Mz))
+    r = np.sqrt(abs(Xcenter ** 2 + Ycenter ** 2 + Mz - 2 * X))
     s = sigma(x, y, xc, yc, r)
     return xc, yc, r, s
 

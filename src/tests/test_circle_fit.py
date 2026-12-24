@@ -59,6 +59,11 @@ class AppTest(unittest.TestCase):
     def test_hyperLSQ(self):
         self.apply_test_repeatedly(hyperLSQ)
 
+    def test_hyperLSQ_matches_hyperSVD(self):
+        # Both compute the same algebraic fit, so they must agree on noisy data too.
+        self.create_data()
+        np.testing.assert_allclose(hyperLSQ(self.noisy_data), hyperSVD(self.noisy_data), rtol=1e-6)
+
     def test_standardLSQ(self):
         self.apply_test_repeatedly(standardLSQ)
 
