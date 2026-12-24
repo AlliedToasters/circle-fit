@@ -56,6 +56,12 @@ class AppTest(unittest.TestCase):
         self.assertLess(perfect_data_failures, 10)
         self.assertLess(noisy_data_failures, 10)
 
+    def test_results_are_real(self):
+        self.create_data()
+        for method in (riemannSWFLa, prattSVD, taubinSVD, hyperSVD, kmh, hyperLSQ, standardLSQ):
+            with self.subTest(method=method.__name__):
+                self.assertFalse(np.iscomplexobj(method(self.noisy_data)))
+
     def test_hyperLSQ(self):
         self.apply_test_repeatedly(hyperLSQ)
 

@@ -287,9 +287,8 @@ def prattSVD(coords: Union[npt.NDArray, List]) -> Tuple[float, ...]:
     else:
         W = np.matmul(V, S)
         Binv = np.array([[0, 0, 0, -0.5], [0, 1, 0, 0], [0, 0, 1, 0], [-0.5, 0, 0, 0]])
-        D, E = np.linalg.eig(np.matmul(np.matmul(np.transpose(W), Binv), W))
-        sorter = np.argsort(D)
-        A = E[:, sorter[1]]
+        _, E = np.linalg.eigh(np.matmul(np.matmul(np.transpose(W), Binv), W))  # eigenvalues in ascending order
+        A = E[:, 1]
         for i in range(4):
             S[i, i] = 1 / S[i, i]
         A = np.matmul(np.matmul(V, S), A)
@@ -338,14 +337,14 @@ def kmh(coords: Union[npt.NDArray, List], iter_max: int = 99, epsilon: float = 1
     X, Y, centroid = center_data(x, y)
     XYcent = np.array([X, Y]).transpose()
     scatter = np.matmul(XYcent.transpose(), XYcent)
-    D, _ = np.linalg.eig(scatter)
+    D, _ = np.linalg.eigh(scatter)
     Vmax = min(D)
     _epsilon = epsilon * Vmax
 
     def eval():
         V = (Vmin + Vmax) / 2
         M = M0 - V * (M1 - V * M2)
-        Eval, Evec = np.linalg.eig(M)
+        Eval, Evec = np.linalg.eigh(M)
         return Eval, Evec, V
 
     for i in range(iter_max):
@@ -437,9 +436,8 @@ def hyperSVD(coords: Union[npt.NDArray, List]) -> Tuple[float, ...]:
         R = np.mean(ZXY1, axis=0)
         N = np.array([[8 * R[0], 4 * R[1], 4 * R[2], 2], [4 * R[1], 1, 0, 0], [4 * R[2], 0, 1, 0], [2, 0, 0, 0]])
         W = np.matmul(np.matmul(V, S), V.transpose())
-        D, E = np.linalg.eig(np.matmul(np.matmul(W, np.linalg.inv(N)), W))
-        sorter = np.argsort(D)
-        Astar = E[:, sorter[1]]
+        _, E = np.linalg.eigh(np.matmul(np.matmul(W, np.linalg.inv(N)), W))  # eigenvalues in ascending order
+        Astar = E[:, 1]
         A = mldivide(W, Astar)
     c = -(A[1:3]).transpose() / A[0] / 2 + centroid
     xc = c[0]
