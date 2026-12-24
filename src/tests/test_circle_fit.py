@@ -81,6 +81,19 @@ class AppTest(unittest.TestCase):
     def test_kmh(self):
         self.apply_test_repeatedly(kmh)
 
+    def test_large_coordinates(self):
+        # Moving the data far from the origin, such as to UTM coordinates, must only move the center.
+        offset = np.array([500000, 4649776])
+        self.create_data()
+        center = np.array([self.center.real, self.center.imag])
+        for method, par_ini in ((kmh, ()), (lm, (np.array([*(center + self.noise), self.radius]),))):
+            with self.subTest(method=method.__name__):
+                xc, yc, r, s = method(self.noisy_data, *par_ini)
+                par_ini = tuple(p + [*offset, 0] for p in par_ini)
+                shifted = method(self.noisy_data + offset, *par_ini)
+                np.testing.assert_allclose(shifted, [xc + offset[0], yc + offset[1], r, s], rtol=0,
+                                           atol=1e-3 * self.radius)
+
 
 class BackwardsCompatTest(unittest.TestCase):
     """

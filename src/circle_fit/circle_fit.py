@@ -213,6 +213,7 @@ def lm(coords: Union[npt.NDArray, List], par_ini: npt.NDArray, iter_max: int = 5
     s   : float. Sigma (RMS of error) of the circle fit
     """
     x, y = convert_input(coords)
+    X, Y, centroid = center_data(x, y)
 
     def iterate(par: npt.NDArray, _x: npt.NDArray, _y: npt.NDArray) -> Tuple[npt.NDArray, npt.NDArray, float]:
         Dx = _x - par[0]
@@ -224,16 +225,16 @@ def lm(coords: Union[npt.NDArray, List], par_ini: npt.NDArray, iter_max: int = 5
         return _j, _g, _f
 
     lambda_sqrt = np.sqrt(lambda_ini)
-    Par = par_ini
+    Par = np.asarray(par_ini) - [centroid[0], centroid[1], 0]
 
-    J, g, F = iterate(Par, x, y)
+    J, g, F = iterate(Par, X, Y)
 
     for i in np.arange(iter_max):
         while True:
             DelPar = mldivide(np.vstack((J, lambda_sqrt * np.identity(3))), np.hstack([g, np.zeros(3)]))
             progress = np.linalg.norm(DelPar) / (np.linalg.norm(Par) + epsilon)
             ParTemp = Par - DelPar.transpose()
-            JTemp, gTemp, FTemp = iterate(ParTemp, x, y)
+            JTemp, gTemp, FTemp = iterate(ParTemp, X, Y)
             if progress < epsilon:
                 break
 
@@ -249,8 +250,8 @@ def lm(coords: Union[npt.NDArray, List], par_ini: npt.NDArray, iter_max: int = 5
         g = gTemp
         F = FTemp
 
-    xc = Par[0]
-    yc = Par[1]
+    xc = Par[0] + centroid[0]
+    yc = Par[1] + centroid[1]
     r = Par[2]
     s = sigma(x, y, xc, yc, r)
     return xc, yc, r, s
@@ -325,17 +326,17 @@ def kmh(coords: Union[npt.NDArray, List], iter_max: int = 99, epsilon: float = 1
     """
     assert iter_max > 0
     x, y = convert_input(coords)
+    X, Y, centroid = center_data(x, y)
 
-    Z = x * x + y * y
+    Z = X * X + Y * Y
     n = len(Z)
-    ZXY1 = np.array([Z, x, y, np.ones(n)]).transpose()
+    ZXY1 = np.array([Z, X, Y, np.ones(n)]).transpose()
     M0 = np.matmul(ZXY1.transpose(), ZXY1)
     M1 = np.array([[8 * M0[0, 3], 4 * M0[1, 3], 4 * M0[2, 3], 2 * n], [4 * M0[1, 3], n, 0, 0], [4 * M0[2, 3], 0, n, 0],
                    [2 * n, 0, 0, 0]])
     M2 = np.array([[8 * n, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
 
     Vmin = 0
-    X, Y, centroid = center_data(x, y)
     XYcent = np.array([X, Y]).transpose()
     scatter = np.matmul(XYcent.transpose(), XYcent)
     D, _ = np.linalg.eig(scatter)
@@ -360,8 +361,8 @@ def kmh(coords: Union[npt.NDArray, List], iter_max: int = 99, epsilon: float = 1
     min_idx = np.argmin(Eval)
     Evecmin = Evec[:, min_idx]
     P = Evecmin[1:4] / Evecmin[0]
-    xc = -P[0] / 2
-    yc = -P[1] / 2
+    xc = -P[0] / 2 + centroid[0]
+    yc = -P[1] / 2 + centroid[1]
     r: float = np.mean(calc_R(x, y, xc, yc))
     s = sigma(x, y, xc, yc, r)
     return xc, yc, r, s
