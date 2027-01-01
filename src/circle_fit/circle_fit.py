@@ -279,10 +279,10 @@ def prattSVD(coords: Union[npt.NDArray, List]) -> Tuple[float, ...]:
     X, Y, centroid = center_data(x, y)
     Z = X * X + Y * Y
     ZXY1 = np.array([Z, X, Y, np.ones(len(Z))]).transpose()
-    U, S, V = svd(ZXY1, full_matrices=False)
+    U, S, V = svd(ZXY1, full_matrices=len(Z) == 3)
     S = np.diag(S)
     V = V.transpose()
-    if S[3, 3] / S[0, 0] < 1e-12:  # singular case
+    if len(Z) == 3 or S[3, 3] / S[0, 0] < 1e-12:  # singular case
         A = V[:, 3]
     else:
         W = np.matmul(V, S)
@@ -428,10 +428,10 @@ def hyperSVD(coords: Union[npt.NDArray, List]) -> Tuple[float, ...]:
     X, Y, centroid = center_data(x, y)
     Z = X * X + Y * Y
     ZXY1 = np.array([Z, X, Y, np.ones(len(Z))]).transpose()
-    U, S, V = svd(ZXY1, full_matrices=False)
+    U, S, V = svd(ZXY1, full_matrices=len(Z) == 3)
     V = V.transpose()
     S = np.diag(S)
-    if (S[3, 3] / S[0, 0] < 1e-12):  # singular case
+    if len(Z) == 3 or S[3, 3] / S[0, 0] < 1e-12:  # singular case
         A = V[:, 3]
     else:
         R = np.mean(ZXY1, axis=0)

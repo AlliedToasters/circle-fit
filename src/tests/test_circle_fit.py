@@ -69,6 +69,13 @@ class AppTest(unittest.TestCase):
         def par_ini(): return (np.array([self.center.real, self.center.imag, self.radius]),)
         self.apply_test_repeatedly(lm, par_ini)
 
+    def test_three_point_svd(self):
+        from src.circle_fit import circle_fit as cf
+
+        p = np.array([[3., 1.], [1., 3.], [-1., 1.]])
+        for fit in (cf.prattSVD, cf.hyperSVD):
+            np.testing.assert_allclose(fit(p), [1., 1., 2., 0.], atol=1e-12)
+
     def test_prattSVD(self):
         self.apply_test_repeatedly(prattSVD)
 
